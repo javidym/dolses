@@ -105,7 +105,7 @@
  },
  "version": 1,
  "curso": "2026-2027",
- "actualizado": "2026-12-01T10:17:59.850Z",
+ "actualizado": "2026-12-01T11:37:39.767Z",
  "ajustes": {
   "mesesIntensivos": [
    6,
@@ -1382,6 +1382,14 @@
       "4",
       "5"
      ]
+    },
+    {
+     "id": "ks499aj",
+     "t": "puyhguua",
+     "s": {
+      "D": "t10"
+     },
+     "dia": true
     }
    ]
   },
