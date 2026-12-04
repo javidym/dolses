@@ -105,7 +105,7 @@
  },
  "version": 1,
  "curso": "2026-2027",
- "actualizado": "2026-12-04T10:59:58.245Z",
+ "actualizado": "2026-12-04T11:00:27.213Z",
  "ajustes": {
   "mesesIntensivos": [
    6,
@@ -1572,6 +1572,14 @@
     {
      "id": "p1btdj2",
      "t": "t60",
+     "s": {
+      "D": "-"
+     },
+     "dia": true
+    },
+    {
+     "id": "paps0aj",
+     "t": "t46",
      "s": {
       "D": "-"
      },
