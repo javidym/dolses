@@ -105,7 +105,7 @@
  },
  "version": 1,
  "curso": "2026-2027",
- "actualizado": "2026-12-10T11:54:15.984Z",
+ "actualizado": "2026-12-10T12:36:12.369Z",
  "ajustes": {
   "mesesIntensivos": [
    6,
@@ -1638,6 +1638,14 @@
       "5",
       "6"
      ],
+     "dia": true
+    },
+    {
+     "id": "ebllkcu",
+     "t": "t61",
+     "s": {
+      "D": "-"
+     },
      "dia": true
     }
    ]
