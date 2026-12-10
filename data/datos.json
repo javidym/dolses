@@ -105,7 +105,7 @@
  },
  "version": 1,
  "curso": "2026-2027",
- "actualizado": "2026-12-10T11:53:44.529Z",
+ "actualizado": "2026-12-10T11:54:15.984Z",
  "ajustes": {
   "mesesIntensivos": [
    6,
@@ -1625,6 +1625,19 @@
      "s": {
       "D": "-"
      },
+     "dia": true
+    },
+    {
+     "id": "si2s0n1",
+     "t": "t64",
+     "s": {
+      "D": "-"
+     },
+     "ocultas": [
+      "1",
+      "5",
+      "6"
+     ],
      "dia": true
     }
    ]
