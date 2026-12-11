@@ -105,7 +105,7 @@
  },
  "version": 1,
  "curso": "2026-2027",
- "actualizado": "2026-12-11T08:00:36.145Z",
+ "actualizado": "2026-12-11T08:00:56.629Z",
  "ajustes": {
   "mesesIntensivos": [
    6,
@@ -1704,6 +1704,14 @@
     {
      "id": "dsydywn",
      "t": "t55",
+     "s": {
+      "D": "-"
+     },
+     "dia": true
+    },
+    {
+     "id": "hhlxw53",
+     "t": "t60",
      "s": {
       "D": "-"
      },
