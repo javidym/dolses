@@ -105,7 +105,7 @@
  },
  "version": 1,
  "curso": "2026-2027",
- "actualizado": "2026-12-11T08:02:16.737Z",
+ "actualizado": "2026-12-11T08:02:26.202Z",
  "ajustes": {
   "mesesIntensivos": [
    6,
@@ -1751,6 +1751,18 @@
    "ausencias": [
     {
      "id": "q86adgt",
+     "t": "t60",
+     "s": {
+      "D": "-"
+     },
+     "dia": true
+    }
+   ]
+  },
+  "2026-12-21": {
+   "ausencias": [
+    {
+     "id": "mc5owoz",
      "t": "t60",
      "s": {
       "D": "-"
