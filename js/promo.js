@@ -1,12 +1,11 @@
 /* Anuncio del Renogorro · mercadillo de Navidad del CEIP Los Dolses.
  * Sale al abrir la app hasta el viernes 18/12/2026 a las 14:00 (hora de España).
- * Se puede cerrar a partir de los 3 s y se cierra solo a los 5 s.
+ * Se puede cerrar a partir de los 3 s y solo se cierra a mano.
  * Pasada la fecha no hace nada: se puede borrar este archivo y su <script> en index.html. */
 (() => {
   'use strict';
   const FIN = new Date('2026-12-18T14:00:00+01:00').getTime();
   const CERRABLE = 3000;
-  const DURA = 5000;
   if (Date.now() >= FIN) return;
 
   const css = `
@@ -43,7 +42,7 @@
   .rg-msg em { font-style: normal; font-weight: 800; background: linear-gradient(transparent 60%, #ffe08a 60%); }
   .rg-foot { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; min-height: 42px; }
   .rg-bar { position: absolute; left: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #c8102e, #f2b84b, #1d8a7a); width: 100%; transform-origin: left;
-    animation: rg-bar ${DURA}ms linear forwards; }
+    animation: rg-bar ${CERRABLE}ms linear forwards; }
   .rg-close { border: 0; border-radius: 99px; padding: 10px 22px; font: inherit; font-weight: 800; cursor: pointer; background: #0c3456; color: #fff;
     opacity: .35; transition: opacity .3s, transform .2s; }
   .rg-close:disabled { cursor: default; }
@@ -115,7 +114,7 @@
     resize(); tick();
     addEventListener('resize', resize);
 
-    // Cerrar: posible desde los 3 s, automático a los 5 s
+    // Cerrar: solo a mano y a partir de los 3 s
     const btn = back.querySelector('.rg-close');
     const x = back.querySelector('.rg-x');
     const t0 = Date.now();
@@ -129,10 +128,9 @@
     };
     const iv = setInterval(() => {
       const el = Date.now() - t0;
-      if (el >= DURA) return close();
       if (el >= CERRABLE) {
         if (btn.disabled) { btn.disabled = false; btn.classList.add('ready'); x.classList.add('ready'); btn.focus(); }
-        btn.textContent = `Cerrar ✕ (se cierra en ${Math.ceil((DURA - el) / 1000)})`;
+        btn.textContent = "Cerrar ✕"; clearInterval(iv);
       } else btn.textContent = `Cerrar en ${Math.ceil((CERRABLE - el) / 1000)}…`;
     }, 100);
     const tryClose = () => { if (Date.now() - t0 >= CERRABLE) close(); };
