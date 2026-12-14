@@ -105,7 +105,7 @@
  },
  "version": 1,
  "curso": "2026-2027",
- "actualizado": "2026-12-14T08:30:31.934Z",
+ "actualizado": "2026-12-14T08:32:01.510Z",
  "ajustes": {
   "mesesIntensivos": [
    6,
@@ -1811,6 +1811,12 @@
      "s": {
       "D": "-"
      },
+     "dia": true
+    },
+    {
+     "id": "bb5thh2",
+     "t": "t23",
+     "s": {},
      "dia": true
     }
    ]
