@@ -296,7 +296,18 @@
     if (!a.dia) return all;
     const ses = all.filter((s) => !s.patio);
     if (!ses.length) return all;
-    return [{ k: DAY_KEY, ini: ses[0].ini, fin: ses[ses.length - 1].fin, dia: true }, ...all.filter((s) => s.patio)];
+    // Si se han quitado horas, no es todo el día: es una falta parcial
+    const allSes = slotsFor(date).filter((s) => !s.patio);
+    const parcial = ses.length < allSes.length;
+    // Tramos seguidos (p. ej. «09:00 – 10:30 · 12:30 – 14:00» si falta a ratos)
+    const tramos = [];
+    let prev = -2;
+    for (const s of ses) {
+      const i = allSes.findIndex((x) => x.k === s.k);
+      if (i === prev + 1 && tramos.length) tramos[tramos.length - 1][1] = s.fin; else tramos.push([s.ini, s.fin]);
+      prev = i;
+    }
+    return [{ k: DAY_KEY, ini: ses[0].ini, fin: ses[ses.length - 1].fin, dia: true, parcial, horas: tramos.map(([a, b]) => `${a} – ${b}`).join(' · ') }, ...all.filter((s) => s.patio)];
   }
   // Quién cubre cada franja real (para detectar solapes entre ausencias)
   function coverage(a, date = state.date) {
@@ -361,11 +372,12 @@
           } else {
             inner = `<div class="slot-empty">${editing ? (state.selected ? 'Toca para asignar' : '<span class="only-wide">Arrastra aquí o haz clic</span><span class="only-narrow">Toca para elegir</span>') : '–'}</div>`;
           }
-          const kind = s.dia ? 'Todo el día' : s.patio ? 'Patio' : 'Sesión';
+          const dayLabel = s.parcial ? 'Falta parcial' : 'Todo el día';
+          const kind = s.dia ? dayLabel : s.patio ? 'Patio' : 'Sesión';
           const time = s.dia
-            ? `<div class="slot-time">Todo el día<small>${esc(s.ini)} – ${esc(s.fin)}</small></div>`
+            ? `<div class="slot-time">${dayLabel}<small>${esc(s.horas)}</small></div>`
             : `<div class="slot-time">${esc(s.ini)} – ${esc(s.fin)}<small>${kind}${editing ? ` <button class="slot-hide" data-act="hide" title="Quitar esta hora de la tarjeta">− quitar</button>` : ''}</small></div>`;
-          html += `<div class="slot${s.patio ? ' patio' : ''}${s.dia ? ' whole' : ''}" data-slot="${esc(s.k)}" ${editing ? 'tabindex="0" role="button"' : ''} aria-label="${kind} ${esc(s.ini)} a ${esc(s.fin)}">
+          html += `<div class="slot${s.patio ? ' patio' : ''}${s.dia ? ' whole' : ''}${s.parcial ? ' partial' : ''}" data-slot="${esc(s.k)}" ${editing ? 'tabindex="0" role="button"' : ''} aria-label="${kind} ${esc(s.ini)} a ${esc(s.fin)}">
             ${time}${inner}</div>`;
         }
         html += '</div>';
@@ -560,7 +572,7 @@
       <div class="lbl" style="margin-bottom:6px">¿Cómo se muestra?</div>
       <div class="mode-pick">
         <button type="button" class="mode-btn" data-mode="0"><b>Por sesiones</b><small>Una fila por hora</small></button>
-        <button type="button" class="mode-btn" data-mode="1"><b>Todo el día</b><small>Una sola fila con un sustituto</small></button>
+        <button type="button" class="mode-btn" data-mode="1"><b>Una sola fila</b><small>Un sustituto para todas las horas marcadas («Todo el día» o «Falta parcial»)</small></button>
       </div>
       <div class="lbl" style="margin:16px 0 6px">¿En qué horas falta?</div>
       <div class="hours-list">${all.map((s) => `<label class="hour-row${s.patio ? ' patio' : ''}"><input type="checkbox" value="${esc(s.k)}"${hidden.has(s.k) ? '' : ' checked'}><span>${esc(s.ini)} – ${esc(s.fin)}</span><small>${s.patio ? 'Patio' : 'Sesión'}</small></label>`).join('')}</div>
@@ -781,7 +793,7 @@
       const p = staffMap()[a.t];
       const s = visibleSlots(a).find((x) => x.k === slot.dataset.slot);
       pickTeacher({
-        title: s.dia ? `Sustituye a ${shortName(p)} · todo el día` : `Sustituye a ${shortName(p)} · ${s.ini}–${s.fin}`,
+        title: s.dia ? `Sustituye a ${shortName(p)} · ${s.parcial ? `falta parcial (${s.horas})` : 'todo el día'}` : `Sustituye a ${shortName(p)} · ${s.ini}–${s.fin}`,
         list: substituteCandidates(state.date),
         withNone: true,
         onPick: (id) => assign(absId, slot.dataset.slot, id),
@@ -839,7 +851,7 @@
       t += `\n❌ ${shortName(p)}${p && p.cargo ? ' (' + p.cargo + ')' : ''}${a.nota ? ' – ' + a.nota : ''}\n`;
       for (const s of visibleSlots(a)) {
         const sid = (a.s || {})[s.k];
-        t += `   ${s.dia ? 'Todo el día ' : ''}${s.ini}-${s.fin}${s.patio ? ' patio' : ''}:${sid === NONE ? 'no hace falta' : sid ? shortName(map[sid]) : '—'}\n`;
+        t += `   ${s.dia ? (s.parcial ? 'Falta parcial ' : 'Todo el día ') + s.horas : s.ini + '-' + s.fin}${s.patio ? ' patio' : ''}:${sid === NONE ? 'no hace falta' : sid ? shortName(map[sid]) : '—'}\n`;
       }
     }
     return t;

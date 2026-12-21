@@ -497,3 +497,5 @@ body.present .board-head { margin-bottom: 8px; }
 .pbtn.exit:hover { background: #f5c867; }
 .zoom-val { color: #fff; font-weight: 700; min-width: 48px; text-align: center; font-size: .9rem; }
 @media print { .btn-ueco, .present-bar { display: none !important; } }
+.slot.whole.partial { background: linear-gradient(90deg, #e6f2f8, #fff); }
+.slot.whole.partial .slot-time { color: #1f6f95; }
