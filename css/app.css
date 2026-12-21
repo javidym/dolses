@@ -499,3 +499,5 @@ body.present .board-head { margin-bottom: 8px; }
 @media print { .btn-ueco, .present-bar { display: none !important; } }
 .slot.whole.partial { background: linear-gradient(90deg, #e6f2f8, #fff); }
 .slot.whole.partial .slot-time { color: #1f6f95; }
+.ueco-table select.second { display: block; margin-top: 3px; font-size: .8rem; color: var(--muted); border-style: dashed; }
+.ueco-who { flex-wrap: wrap; column-gap: 6px; }

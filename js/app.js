@@ -183,6 +183,8 @@
     u.semanas = u.semanas || [];
     return u;
   }
+  // Un acompañamiento puede ser una persona (id) o dos ([id, id]) cuando se reparten
+  const uecoIds = (v) => (Array.isArray(v) ? v : v ? [v] : []);
   const uecoWeek = (date) => uecoData().semanas.find((w) => w.ini <= date && date <= w.fin) || null;
   const shortDate = (iso) => { const d = fromISO(iso); return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`; };
   // Semana de acompañamientos del día elegido (null si no hay o no es lectivo)
@@ -194,8 +196,9 @@
     const map = staffMap();
     const absent = new Set(dayOf(date).ausencias.map((a) => a.t));
     const rows = u.alumnos.map((al) => {
-      const p = map[(w.a || {})[al.id]];
-      return { al, p, off: !!(p && absent.has(p.id)) };
+      const ps = uecoIds((w.a || {})[al.id]).map((id) => map[id]).filter(Boolean);
+      const offs = ps.filter((p) => absent.has(p.id));
+      return { al, ps, offs, off: offs.length > 0 };
     });
     return { w, rows, offs: rows.filter((r) => r.off).length };
   }
@@ -211,9 +214,9 @@
   function openUeco() {
     const t = uecoToday();
     if (!t) return;
-    const items = t.rows.map(({ al, p, off }) => `<div class="ueco-item${off ? ' off' : ''}${p ? '' : ' empty'}">
+    const items = t.rows.map(({ al, ps, offs, off }) => `<div class="ueco-item${off ? ' off' : ''}${ps.length ? '' : ' empty'}">
         <span class="ueco-kid">${esc(al.nombre)}${al.clase ? ` <small>${esc(al.clase)}</small>` : ''}</span>
-        <span class="ueco-who"><b>${p ? esc(shortName(p)) : '—'}</b>${p ? `<small>${off ? '⚠ falta hoy' : esc(p.cargo || '')}</small>` : ''}</span>
+        <span class="ueco-who"><b>${ps.length ? ps.map((p) => esc(shortName(p))).join(' / ') : '—'}</b>${ps.length ? `<small>${off ? '⚠ falta hoy' + (ps.length > 1 ? ': ' + offs.map((p) => esc(shortName(p))).join(', ') : '') : ps.map((p) => esc(p.cargo || '')).join(' / ')}</small>` : ''}</span>
       </div>`).join('');
     modal({
       title: 'Acompañamientos UECO',
@@ -1280,7 +1283,7 @@
     u.semanas.sort((a, b) => a.ini.localeCompare(b.ini));
     const map = staffMap();
     const staff = sortStaff(activeStaff().filter((p) => p.cat !== 'nodocente'));
-    const opts = (sel) => '<option value="">—</option>' + CATS.map((c) => {
+    const opts = (sel, n) => `<option value="">${n ? '+ 2ª persona (opcional)' : '—'}</option>` + CATS.map((c) => {
       const items = staff.filter((p) => (p.cat || 'otros') === c.id);
       return items.length ? `<optgroup label="${c.name}">${items.map((p) => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${esc(shortName(p))} · ${esc(p.cargo || '')}</option>`).join('')}</optgroup>` : '';
     }).join('') + (sel && !map[sel] ? `<option value="${esc(sel)}" selected>(persona eliminada)</option>` : '');
@@ -1294,7 +1297,7 @@
           <button class="btn-link" data-rmw="${i}">Quitar semana</button></th>`).join('')}</tr></thead>
         <tbody>${u.alumnos.map((al) => `<tr>
           <td class="ueco-td-kid"><input type="text" data-al="${esc(al.id)}" data-f="nombre" value="${esc(al.nombre)}" placeholder="Iniciales"><input type="text" data-al="${esc(al.id)}" data-f="clase" value="${esc(al.clase || '')}" placeholder="Clase" class="cls"><button class="icon-x" data-rma="${esc(al.id)}" aria-label="Quitar a ${esc(al.nombre)}">${ICON.x}</button></td>
-          ${u.semanas.map((w, i) => `<td class="${w === cur ? 'cur' : ''}"><select data-w="${i}" data-a="${esc(al.id)}">${opts((w.a || {})[al.id])}</select></td>`).join('')}
+          ${u.semanas.map((w, i) => `<td class="${w === cur ? 'cur' : ''}">${[0, 1].map((n) => `<select data-w="${i}" data-a="${esc(al.id)}" data-n="${n}"${n ? ' class="second" title="Segunda persona (si se reparten el acompañamiento)"' : ''}>${opts(uecoIds((w.a || {})[al.id])[n], n)}</select>`).join('')}</td>`).join('')}
         </tr>`).join('')}</tbody>
       </table></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
@@ -1306,7 +1309,8 @@
       if (t.dataset.a !== undefined) {
         const w = u.semanas[t.dataset.w];
         w.a = w.a || {};
-        if (t.value) w.a[t.dataset.a] = t.value; else delete w.a[t.dataset.a];
+        const ids = [...new Set($$(`select[data-w="${t.dataset.w}"][data-a="${t.dataset.a}"]`, el).map((s) => s.value).filter(Boolean))];
+        if (ids.length > 1) w.a[t.dataset.a] = ids; else if (ids.length) w.a[t.dataset.a] = ids[0]; else delete w.a[t.dataset.a];
         save();
       } else if (t.dataset.w !== undefined) {
         if (!t.value) return;
